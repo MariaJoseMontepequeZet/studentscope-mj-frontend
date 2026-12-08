@@ -157,6 +157,7 @@ ADMIN_EMAIL=$admin
 ADMIN_PASSWORD=$clave_admin
 SEMBRAR_EJEMPLO=$ejemplo
 DEMO_HABILITADA=false
+REGISTRO_ABIERTO=false
 WEB_PUERTO=$puerto
 ENV
   cat > "$DIR_CLIENTES/$nombre.credenciales.txt" <<TXT

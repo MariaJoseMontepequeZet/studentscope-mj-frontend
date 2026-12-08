@@ -217,8 +217,9 @@
                     <p>Cada estudiante es un punto en el cielo de tu academia: arriba quien avanza, abajo quien se detuvo.
                         Así sabes a quién escribirle antes de que abandone.</p>
                     <div class="portada__acciones">
-                        <button type="button" class="btn btn-sol" data-action="entrar-demo">Probar la demo</button>
-                        <button type="button" class="btn btn-cielo" data-action="ir-registro">Crear cuenta</button>
+                        <button type="button" class="btn btn-sol" data-action="entrar-demo" data-solo-demo>Probar la demo</button>
+                        <button type="button" class="btn btn-cielo" data-action="ir-registro" data-solo-registro>Crear cuenta</button>
+                        <button type="button" class="btn btn-sol" data-action="ir-login" data-solo-sin-registro hidden>Iniciar sesión</button>
                     </div>
                 </div>
 
@@ -309,10 +310,11 @@
 
                 </form>
 
-                <p class="login-hint">¿No tienes cuenta?
+                <p class="login-hint" data-solo-registro>¿No tienes cuenta?
                     <button type="button" class="login-link" data-action="ir-registro">Crear cuenta</button>
                 </p>
-                <p class="login-hint">¿Solo quieres mirar?
+                <p class="login-hint" data-solo-sin-registro hidden>¿No tienes cuenta? Pídesela a quien administra tu academia.</p>
+                <p class="login-hint" data-solo-demo>¿Solo quieres mirar?
                     <button type="button" class="login-link" data-action="entrar-demo">Probar la demo sin registrarte</button>
                 </p>
                 <p id="demoError" class="login-error" role="alert"></p>

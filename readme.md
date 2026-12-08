@@ -452,3 +452,8 @@ La configuración del servidor real (Docker Compose, Caddy y secretos) vive fuer
 * Se quitan los estilos que dejaron de usarse y se respeta "reducir movimiento".
 * Accesibilidad medida con Lighthouse en local: 100 en la portada y en el panel.
 
+### Registro cerrado y alta de cuentas
+* La interfaz pregunta a la API (`GET /api/config`) si el registro y la demo están activos, y oculta los botones que no aplican. Con el registro cerrado, la pantalla de acceso explica que la cuenta se pide a quien administra la academia.
+* En Cuentas, el administrador puede agregar cuentas (como usuario o administrador) con un botón nuevo.
+* Las instalaciones creadas con `clientes.sh nuevo` nacen con `REGISTRO_ABIERTO=false`. El compose pasa la variable a la API (por defecto `true`).
+
