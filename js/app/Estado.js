@@ -28,6 +28,7 @@ export var state = {
     itemsPorPagina: 12,
     filtroCategoria: 'todos',
     usuario: null,
+    config: { registroAbierto: true, demoHabilitada: true },
     avatarElegido: null,
     avatarOpciones: []
 };

@@ -37,6 +37,9 @@ jobs:
       - name: Pruebas
         run: npm test
 
+      - name: Sintaxis de los scripts del servidor
+        run: for script in despliegue/*.sh; do bash -n "$script"; done
+
       - name: El generador de avatares esta actualizado
         run: |
           npm run build:avatares

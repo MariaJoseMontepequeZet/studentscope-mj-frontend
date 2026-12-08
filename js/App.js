@@ -9,7 +9,7 @@ import { abrirConfirm, abrirDialogo, atraparFoco, cerrarConfirm, cerrarDialogo, 
 import { abrirPanelNotificaciones, cerrarPanelNotificaciones, notifPanelAbierto } from './app/Notificaciones.js';
 import { alternarEstado, elegirPunto } from './app/Observatorio.js';
 import { initNavSidebar, mostrarVista } from './app/Router.js';
-import { actualizarUsuarioActual, cerrarSesion, iniciarDemo, iniciarSesion, registrarCuenta, restaurarSesion, sesionExpirada } from './app/Sesion.js';
+import { actualizarUsuarioActual, aplicarConfigPublica, cerrarSesion, iniciarDemo, iniciarSesion, registrarCuenta, restaurarSesion, sesionExpirada } from './app/Sesion.js';
 
 function init() {
     window.StudentScope.pintarIconos();
@@ -93,12 +93,13 @@ function init() {
     });
 
     window.StudentScope.cuentas.iniciar();
+    aplicarConfigPublica();
     restaurarSesion();
 }
 
 const ACCIONES = {
     'ir-login': function () { mostrarVista('login'); },
-    'ir-registro': function () { mostrarVista('registro'); },
+    'ir-registro': function () { mostrarVista(state.config.registroAbierto ? 'registro' : 'login'); },
     'ir-landing': function () { mostrarVista('landing'); },
     'entrar-demo': function (el) { iniciarDemo(el); },
     'editar': function (el) { abrirModal(num(el.getAttribute('data-id'))); },

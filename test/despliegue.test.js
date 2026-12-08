@@ -66,3 +66,12 @@ describe('configuracion privada del servidor', () => {
     expect(leer('.gitignore')).toMatch(/^docs\/servidor\/\r?$/m);
   });
 });
+
+describe('registro en las instalaciones', () => {
+  it('el compose pasa REGISTRO_ABIERTO a la API y los clientes nacen con el registro cerrado', () => {
+    expect(leer('despliegue/docker-compose.yml')).toContain(
+      'REGISTRO_ABIERTO: ${REGISTRO_ABIERTO:-true}'
+    );
+    expect(leer('despliegue/clientes.sh')).toMatch(/\nREGISTRO_ABIERTO=false\n/);
+  });
+});

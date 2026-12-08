@@ -157,6 +157,7 @@ ADMIN_EMAIL=$admin
 ADMIN_PASSWORD=$clave_admin
 SEMBRAR_EJEMPLO=$ejemplo
 DEMO_HABILITADA=false
+REGISTRO_ABIERTO=false
 WEB_PUERTO=$puerto
 ENV
   cat > "$DIR_CLIENTES/$nombre.credenciales.txt" <<TXT
@@ -228,19 +229,13 @@ cmd_actualizar() {
 }
 
 cmd_respaldar() {
-  local clientes nombre archivo fallaron=()
+  local clientes nombre fallaron=()
   mapfile -t clientes < <(nombres_de_clientes)
   [ "${#clientes[@]}" -gt 0 ] || { echo "No hay clientes."; return 0; }
 
   for nombre in "${clientes[@]}"; do
-    mkdir -p "$DIR_RESPALDOS/$nombre"
-    archivo="$DIR_RESPALDOS/$nombre/$(date +%Y%m%d-%H%M%S).sql.gz"
-    if compose "$nombre" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > "$archivo" \
-      && [ "$(wc -c < "$archivo")" -gt 500 ]; then
-      echo "$nombre: $archivo"
-      ls -1t "$DIR_RESPALDOS/$nombre"/*.sql.gz | tail -n +$((RESPALDOS_A_CONSERVAR + 1)) | while read -r viejo; do rm -- "$viejo"; done
-    else
-      rm -f -- "$archivo"
+    if ! RESPALDOS_A_CONSERVAR=$RESPALDOS_A_CONSERVAR ./respaldo.sh "$DIR_RESPALDOS/$nombre" \
+      -p "sscope-$nombre" --env-file "$DIR_CLIENTES/$nombre.env" -f docker-compose.yml; then
       fallaron+=("$nombre")
     fi
   done

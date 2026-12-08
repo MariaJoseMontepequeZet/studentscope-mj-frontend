@@ -159,6 +159,22 @@ export function sesionExpirada() {
     showToast('Tu sesión expiró. Inicia sesión de nuevo', 'info');
 }
 
+/* Muestra u oculta el registro y la demo según lo que permite el servidor. */
+export async function aplicarConfigPublica() {
+    try {
+        state.config = await api.get('/api/config');
+    } catch {
+        return;
+    }
+    var mostrar = function (selector, visible) {
+        document.querySelectorAll(selector).forEach(function (el) { el.hidden = !visible; });
+    };
+    mostrar('[data-solo-registro]', state.config.registroAbierto);
+    mostrar('[data-solo-sin-registro]', !state.config.registroAbierto);
+    mostrar('[data-solo-demo]', state.config.demoHabilitada);
+    if (!state.config.registroAbierto && state.vistaActual === 'registro') mostrarVista('login');
+}
+
 export async function restaurarSesion() {
     try {
         var r = await window.StudentScope.api.get('/api/auth/yo');
