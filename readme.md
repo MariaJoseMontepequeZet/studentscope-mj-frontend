@@ -195,6 +195,25 @@ Los nombres llevan letras minúsculas, números y guiones. El script no borra in
 
 ---
 
+## Respaldos
+
+`despliegue/respaldo.sh` y `despliegue/restaurar.sh` sirven para cualquier instalación (la principal o la de un cliente). Se ejecutan desde la carpeta de su `docker-compose.yml`.
+
+| Comando | Qué hace |
+| :--- | :--- |
+| `./respaldo.sh ~/respaldos/<instalacion>` | Copia la base a `AAAAMMDD-HHMMSS.sql.gz`, con permisos solo para el dueño. Primero lo escribe con otro nombre y solo lo guarda si está completo. Conserva los últimos 7 (`RESPALDOS_A_CONSERVAR` cambia la cifra). |
+| `./restaurar.sh <archivo.sql.gz>` | Pide escribir `RESTAURAR`, detiene la API, restaura en una sola transacción (si algo falla, la base queda como estaba) y vuelve a iniciar la API. |
+
+`clientes.sh respaldar` usa el mismo `respaldo.sh` para cada cliente.
+
+Para programarlo cada día, una línea en el `crontab` del usuario del servidor (la hora del servidor es UTC: las 9:00 UTC son las 3:00 en Guatemala):
+
+```
+0 9 * * * cd $HOME/studentscope-mj && $HOME/bin-respaldos/respaldo.sh $HOME/respaldos/studentscope-mj >> $HOME/respaldos/studentscope-mj.log 2>&1
+```
+
+Los respaldos quedan en el mismo servidor: si el disco falla, se pierden con él. Falta copiarlos a otro lugar.
+
 ## Cuentas y roles
 
 * **Registro:** cualquiera crea una cuenta desde la pantalla de registro. Las cuentas nuevas son siempre `usuario`.
@@ -456,4 +475,10 @@ La configuración del servidor real (Docker Compose, Caddy y secretos) vive fuer
 * La interfaz pregunta a la API (`GET /api/config`) si el registro y la demo están activos, y oculta los botones que no aplican. Con el registro cerrado, la pantalla de acceso explica que la cuenta se pide a quien administra la academia.
 * En Cuentas, el administrador puede agregar cuentas (como usuario o administrador) con un botón nuevo.
 * Las instalaciones creadas con `clientes.sh nuevo` nacen con `REGISTRO_ABIERTO=false`. El compose pasa la variable a la API (por defecto `true`).
+
+### Respaldos verificados
+* Nuevos `despliegue/respaldo.sh` y `despliegue/restaurar.sh`. El respaldo solo se guarda si está completo y queda con permisos privados; la restauración pide confirmación, corre en una sola transacción y vuelve a iniciar la API.
+* `clientes.sh respaldar` usa el mismo script.
+* Probado en el servidor: respaldo real de producción y restauración en una base desechable con los mismos conteos que producción (2 cuentas, 35 estudiantes, 30 cursos, 3 planes, 6 migraciones), también sobre una base que ya tenía datos. Cancelar no cambia nada.
+* El CI revisa la sintaxis de los scripts de `despliegue/` con `bash -n`.
 
