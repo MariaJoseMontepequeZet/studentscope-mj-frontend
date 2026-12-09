@@ -84,4 +84,3 @@ describe('cuenta de n8n con el registro cerrado', () => {
     expect(script).toContain('\\"rol\\":\\"administrador\\"');
   });
 });
-
