@@ -17,6 +17,7 @@
     let estado = 'inicial';
     let mensajeError = '';
     let editando = null;
+    let creando = false;
     let guardando = false;
 
     const seccion = () => document.getElementById('secCuentas');
@@ -103,8 +104,9 @@
         if (!sec) return;
         sec.innerHTML =
             '<header class="page-header"><div>' +
-            '<h2 class="page-header__title">Gestión de <span>Cuentas</span></h2>' +
-            '<p class="page-header__meta" id="cuentasMeta"></p></div></header>' +
+            '<h2 class="page-header__title">Cuentas</h2>' +
+            '<p class="page-header__meta" id="cuentasMeta"></p></div>' +
+            '<button type="button" class="btn btn-primary" data-action="cuenta-nueva">Agregar cuenta</button></header>' +
             '<div class="toolbar" role="search" aria-label="Buscar cuentas">' +
             '<div class="toolbar__search-wrap">' +
             '<span class="toolbar__search-icon" aria-hidden="true" data-icono="buscar"></span>' +
@@ -160,10 +162,32 @@
         if (general) { general.textContent = ''; general.classList.remove('visible'); }
     }
 
+    const AYUDA_EDITAR = 'Deja la contraseña en blanco para no cambiarla.';
+    const AYUDA_NUEVA = 'Con este correo y esta contraseña entra la persona. La puede cambiar en su perfil.';
+
+    function prepararFormulario(nueva) {
+        creando = nueva;
+        document.getElementById('cuentaAyuda').textContent = nueva ? AYUDA_NUEVA : AYUDA_EDITAR;
+        document.getElementById('cPassword').placeholder = nueva ? 'Letras y números, de 8 a 72' : 'Opcional';
+        document.querySelector('label[for="cPassword"]').textContent = nueva ? 'Contraseña' : 'Nueva contraseña';
+    }
+
+    function abrirNueva() {
+        editando = null;
+        prepararFormulario(true);
+        limpiarErroresFormulario();
+        document.getElementById('cuentaTitulo').textContent = 'Agregar cuenta';
+        ['cNombre', 'cEmail', 'cPassword'].forEach(function (id) { document.getElementById(id).value = ''; });
+        document.getElementById('cRol').value = 'usuario';
+        document.getElementById('cRol').disabled = false;
+        window.StudentScope.abrirDialogo(document.getElementById('cuentaOverlay'), document.getElementById('cNombre'));
+    }
+
     function abrirModal(id) {
         const cuenta = buscar(id);
         if (!cuenta) return;
         editando = cuenta;
+        prepararFormulario(false);
         limpiarErroresFormulario();
 
         document.getElementById('cuentaTitulo').textContent = 'Editar cuenta';
@@ -180,6 +204,7 @@
         const overlay = document.getElementById('cuentaOverlay');
         window.StudentScope.cerrarDialogo(overlay);
         editando = null;
+        creando = false;
     }
 
     function cambiosDelFormulario() {
@@ -203,16 +228,20 @@
     }
 
     async function guardar() {
-        if (!editando || guardando) return;
+        if ((!editando && !creando) || guardando) return;
         limpiarErroresFormulario();
 
         const nombre = document.getElementById('cNombre').value.trim();
         const email = document.getElementById('cEmail').value.trim();
+        const password = document.getElementById('cPassword').value;
         if (!nombre) window.StudentScope.marcarError('cNombre', 'El nombre es obligatorio');
         if (!email) window.StudentScope.marcarError('cEmail', 'El correo es obligatorio');
-        if (!nombre || !email) return;
+        if (creando && !password) window.StudentScope.marcarError('cPassword', 'La contraseña es obligatoria');
+        if (!nombre || !email || (creando && !password)) return;
 
-        const cambios = cambiosDelFormulario();
+        const cambios = creando
+            ? { nombre: nombre, email: email, password: password, rol: document.getElementById('cRol').value }
+            : cambiosDelFormulario();
         if (Object.keys(cambios).length === 0) {
             cerrarModal();
             aviso('No hay cambios que guardar', 'info');
@@ -223,6 +252,14 @@
         guardando = true;
         boton.disabled = true;
         try {
+            if (creando) {
+                const respuesta = await api().post('/api/usuarios', cambios);
+                cuentas = cuentas.concat(respuesta.usuario);
+                pintarTabla();
+                cerrarModal();
+                aviso('Cuenta creada', 'success');
+                return;
+            }
             const respuesta = await api().patch('/api/usuarios/' + editando.id, cambios);
             reemplazar(respuesta.usuario);
             cerrarModal();
@@ -300,6 +337,7 @@
 
     function iniciar() {
         window.StudentScope.registrarAcciones({
+            'cuenta-nueva': function () { abrirNueva(); },
             'cuenta-editar': function (el) { abrirModal(idDe(el)); },
             'cuenta-rol': function (el) { confirmarRol(idDe(el)); },
             'cuenta-eliminar': function (el) { confirmarEliminar(idDe(el)); },
