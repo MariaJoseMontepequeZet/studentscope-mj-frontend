@@ -75,3 +75,12 @@ describe('registro en las instalaciones', () => {
     expect(leer('despliegue/clientes.sh')).toMatch(/\nREGISTRO_ABIERTO=false\n/);
   });
 });
+
+describe('cuenta de n8n con el registro cerrado', () => {
+  it('clientes.sh crea la cuenta como administrador y no usa el registro publico', () => {
+    const script = leer('despliegue/clientes.sh');
+    expect(script).not.toContain('/api/auth/registro');
+    expect(script).toContain('/api/usuarios');
+    expect(script).toContain('\\"rol\\":\\"administrador\\"');
+  });
+});
