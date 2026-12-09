@@ -80,18 +80,15 @@ esperar_sano() {
 crear_cuenta_n8n() {
   local nombre=$1 puerto=$2 admin=$3 clave_admin=$4 avisos=$5 puerto_n8n=$6
   local base="http://127.0.0.1:$puerto" json='Content-Type: application/json'
-  local servicio="automatizacion@${admin#*@}" clave jar respuesta id
+  local servicio="automatizacion@${admin#*@}" clave jar
   clave=$(clave_con_letras_y_numeros)
   jar=$(mktemp)
 
   curl -fs -c "$jar" -o /dev/null -H "$json" -d "{\"email\":\"$admin\",\"password\":\"$clave_admin\"}" "$base/api/auth/login" \
     || fallar "no se pudo iniciar sesion como administrador para crear la cuenta de n8n"
-  respuesta=$(curl -fs -H "$json" -d "{\"nombre\":\"Automatizacion\",\"email\":\"$servicio\",\"password\":\"$clave\"}" "$base/api/auth/registro") \
+  # El registro publico esta cerrado en las instalaciones de clientes: la cuenta se da de alta como administrador.
+  curl -fs -b "$jar" -o /dev/null -H "$json" -d "{\"nombre\":\"Automatizacion\",\"email\":\"$servicio\",\"password\":\"$clave\",\"rol\":\"administrador\"}" "$base/api/usuarios" \
     || fallar "no se pudo crear la cuenta $servicio"
-  id=$(printf '%s' "$respuesta" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
-  [ -n "$id" ] || fallar "no se pudo leer el id de la cuenta $servicio"
-  curl -fs -b "$jar" -X PATCH -o /dev/null -H "$json" -d '{"rol":"administrador"}' "$base/api/usuarios/$id" \
-    || fallar "no se pudo hacer administradora a $servicio"
   rm -f "$jar"
 
   cat >> "$DIR_CLIENTES/$nombre.env" <<ENV
