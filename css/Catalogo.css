@@ -1,0 +1,103 @@
+/* Catálogo editable: planes y precios, acciones sobre cada curso y sus formularios. */
+
+.form-group textarea {
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    padding: 0.65rem var(--sp-4);
+    resize: vertical;
+    min-height: 4.5rem;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--color-accent-primary);
+    box-shadow: 0 0 0 3px rgba(31, 47, 122, 0.15);
+    background: var(--color-bg-input-focus);
+}
+
+.modal--angosto {
+    max-width: 440px;
+}
+
+/* Un plan que no es de los de ejemplo no tiene color propio: se ve neutro. */
+.plan-badge:not(.plan-badge--basico):not(.plan-badge--estandar):not(.plan-badge--premium) {
+    background: rgba(61, 90, 18, 0.12);
+    color: #3D5A12;
+    border: 1px solid rgba(61, 90, 18, 0.3);
+}
+
+.planes-panel {
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--sp-4) var(--sp-6);
+    margin-bottom: var(--sp-6);
+}
+
+.planes-panel__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-4);
+}
+
+.planes-panel__titulo {
+    font-family: var(--font-display);
+    font-size: var(--fs-base);
+    font-weight: 700;
+    margin: 0;
+}
+
+.planes-panel__tabla {
+    overflow-x: auto;
+}
+
+.planes-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+}
+
+.planes-tabla th,
+.planes-tabla td {
+    text-align: left;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+}
+
+.planes-tabla thead th {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.planes-tabla tbody tr:last-child th,
+.planes-tabla tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.planes-tabla__acciones {
+    text-align: right;
+}
+
+.planes-tabla__acciones .btn + .btn,
+.curso-card__acciones .btn + .btn {
+    margin-left: var(--sp-2);
+}
+
+.curso-card__acciones {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--sp-4);
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--color-border);
+}

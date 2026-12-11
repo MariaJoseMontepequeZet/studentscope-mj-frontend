@@ -71,6 +71,18 @@ describe('mapa del observatorio', () => {
     expect(cielo.radio('otro')).toBe(cielo.radio('Básico'));
   });
 
+  it('con los planes de la academia, el punto crece con el precio del plan', () => {
+    const planes = [
+      { nombre: 'Anual', precioUSD: 400 },
+      { nombre: 'Mensual', precioUSD: 40 },
+      { nombre: 'Trimestral', precioUSD: 110 }
+    ];
+    expect(cielo.radio('Mensual', planes)).toBe(cielo.radio('Básico'));
+    expect(cielo.radio('Anual', planes)).toBe(cielo.radio('Premium'));
+    expect(cielo.radio('Trimestral', planes)).toBeGreaterThan(cielo.radio('Mensual', planes));
+    expect(cielo.radio('Trimestral', planes)).toBeLessThan(cielo.radio('Anual', planes));
+  });
+
   it('dice en una frase quién se quedó atrás', () => {
     expect(cielo.titular(0, 0)).toBe('Todavía no hay estudiantes');
     expect(cielo.titular(35, 0)).toBe('Nadie ha dejado su curso sin terminar');

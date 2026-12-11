@@ -39,7 +39,7 @@ Tomadas de la demo en vivo con los datos de ejemplo (nombres y correos ficticios
   * Búsqueda y filtros por nombre, ciudad, plan y estado, resueltos en el servidor.
   * Paginación del servidor.
   * Formularios modales para agregar, editar y eliminar, guardados en la base de datos a través de la API. Los errores del servidor se muestran junto al campo correspondiente.
-* **Catálogo de cursos:** 30 cursos filtrables por categoría, con el número real de inscritos.
+* **Catálogo de cursos:** cada academia arma el suyo. El administrador crea, edita y borra cursos y planes con su precio desde la sección Cursos; las categorías salen de los cursos y cada tarjeta muestra el número real de inscritos. Se instalan 30 cursos y 3 planes de ejemplo.
 * **Reportes (solo administrador):** ingresos, retención, progreso promedio, gráficas por plan y por rango de progreso, y Top 10 de estudiantes.
 * **Configuración:** exportación a JSON y CSV de todos los estudiantes, descargados desde la API.
 * **Notificaciones:** panel del administrador con alertas calculadas a partir de los reportes (inactivos, cursos completados, progreso bajo).
@@ -94,12 +94,13 @@ flowchart LR
 | `js/app/Datos.js` | Peticiones a la API y tarjetas de indicadores. |
 | `js/app/Estudiantes.js` | Lista, filtros, paginación, formulario, validación y baja de estudiantes, y la gráfica del dashboard. |
 | `js/app/Cursos.js`, `Reportes.js`, `Configuracion.js`, `Notificaciones.js` | Una sección cada uno. |
+| `js/app/ReglasCatalogo.js` | Reglas del formulario de cursos y planes, sin depender del navegador, para poder probarlas. |
 | `js/app/Interfaz.js` | Avisos, errores de campo, confirmación y otras ayudas de pantalla. |
 | `js/Sidebar.js` | Menú lateral en el teléfono: eventos, accesibilidad y cambio de tamaño. |
 | `js/Cielo.js` | Cálculos del mapa del observatorio (estado, posición y titular), sin tocar la página. |
 | `js/app/Observatorio.js` | Dibuja el mapa, la ficha del punto elegido, a quién escribir y las ciudades. |
 | `css/Observatorio.css` | Identidad visual y disposición del panel: cielo para mirar, papel para trabajar. |
-| `js/Catalogo.js` | Catálogo oficial de 30 cursos: única fuente para la interfaz y el validador. |
+| `js/Catalogo.js` | Los 30 cursos de ejemplo. El validador los usa solo si no recibe los cursos de la base. |
 | `js/Validacion.js` | Motor de validación con 20 reglas de negocio, para un dataset completo o para un registro. |
 | `js/Csv.js` | Generación del archivo CSV: comillas, saltos de línea y protección contra fórmulas de hoja de cálculo. |
 | `js/vendor/avatares.js` | Generador de avatares (DiceBear, estilo voxel-art) empaquetado para el navegador. No se edita a mano: se genera con `npm run build:avatares`. |
@@ -218,7 +219,7 @@ Los respaldos quedan en el mismo servidor: si el disco falla, se pierden con él
 
 * **Registro:** cualquiera crea una cuenta desde la pantalla de registro. Las cuentas nuevas son siempre `usuario`.
 * **Usuario:** ve el Dashboard, el catálogo de Cursos y su propio perfil (cambiar nombre y contraseña). No ve estudiantes, reportes, notificaciones ni cuentas.
-* **Administrador:** además gestiona estudiantes, reportes y la sección **Cuentas**, donde puede editar nombre, correo y contraseña de cualquiera, hacer o quitar el rol de administrador y eliminar cuentas.
+* **Administrador:** además gestiona estudiantes, reportes, el catálogo de cursos y planes, y la sección **Cuentas**, donde puede editar nombre, correo y contraseña de cualquiera, hacer o quitar el rol de administrador y eliminar cuentas.
 * Siempre queda al menos un administrador, y nadie puede eliminar su propia cuenta desde esa sección.
 * El primer administrador lo crea el backend al iniciar, a partir de `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
 * La sesión vive en una cookie `HttpOnly` que el navegador no deja leer desde JavaScript. Si la cuenta se elimina o la sesión caduca, la aplicación vuelve al inicio de sesión.
@@ -289,7 +290,7 @@ node js/Validacion.js
 
 Reglas relevantes:
 
-* **Cursos (V-07):** deben existir en `js/Catalogo.js`. Agregar un curso al catálogo lo habilita en el formulario y en el validador a la vez.
+* **Cursos (V-07) y planes (V-10, V-11):** se comparan con los de la base cuando se pasan en `{ cursos, planes }`, como hace el formulario. Sin ellos, el validador usa los de ejemplo (`js/Catalogo.js` y los tres planes).
 * **Fecha de inscripción (V-09):** desde el 2023-01-01 hasta el día de hoy, con la fecha local del equipo. No se aceptan fechas inexistentes como `2023-02-30`.
 * **`dataset()`** acepta un segundo argumento `{ hoy: 'AAAA-MM-DD' }` para fijar el día de hoy en las pruebas. Si el arreglo contiene valores que no son objetos (`null`, números, textos), los marca como inválidos en lugar de fallar.
 * **`registro()`** valida un solo registro con las reglas V-01 a V-13, V-19 y V-20, sin las que comparan varios registros (V-14 a V-18).
@@ -485,3 +486,11 @@ La configuración del servidor real (Docker Compose, Caddy y secretos) vive fuer
 ### n8n por cliente verificado en el servidor
 * Al probar `clientes.sh nuevo --n8n` en el servidor apareció un fallo: la cuenta de n8n se creaba por el registro público, que las instalaciones de clientes ya cierran, y el script terminaba con un error. Ahora la crea el administrador por `POST /api/usuarios` con el rol de administrador.
 * Una prueba vigila que el script no vuelva a usar el registro público; se comprobó que falla con la versión anterior.
+
+### Cursos y planes propios
+* El administrador crea, edita y borra cursos desde la sección Cursos, y administra los planes y sus precios en el panel "Planes y precios" de esa misma sección. Un usuario normal y la demo solo los ven.
+* Un curso con inscritos o un plan en uso no se borra: la pantalla avisa qué hay que mover antes.
+* Cambiar el precio de un plan actualiza el monto de sus estudiantes, los ingresos de Reportes y el tamaño de los puntos del Observatorio, que ahora sale del orden de precios de los planes.
+* Las categorías ya no son una lista fija: salen de los cursos, con nombre y color propios para las nuevas.
+* El formulario de estudiantes y los filtros toman los planes de la base; el validador compara contra esos planes.
+* Pruebas nuevas para las reglas de los formularios, el validador con planes propios y el tamaño de los puntos: 158 en total.
