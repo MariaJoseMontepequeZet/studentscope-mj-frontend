@@ -3,6 +3,7 @@
  * Cada sección vive en su propio módulo dentro de js/app/.
  */
 import { cambiarPassword, elegirAvatar, exportarCSV, exportarJSON, guardarAvatar, guardarPerfil, mezclarAvatares, usarAvatarPredeterminado } from './app/Configuracion.js';
+import { abrirCurso, abrirPlan, cerrarCurso, cerrarPlan, eliminarCurso, eliminarPlan, guardarCurso, guardarPlan } from './app/Cursos.js';
 import { num, state } from './app/Estado.js';
 import { abrirModal, buscarConRetraso, cambiarPagina, cerrarModal, eliminarEstudiante, filtrar, guardarEstudiante, sincronizarMonto } from './app/Estudiantes.js';
 import { abrirConfirm, abrirDialogo, atraparFoco, cerrarConfirm, cerrarDialogo, ejecutarConfirm, setFieldError, showToast } from './app/Interfaz.js';
@@ -77,11 +78,33 @@ function init() {
     var mo = document.getElementById('modalOverlay');
     if (mo) mo.addEventListener('click', function (e) { if (e.target === mo) cerrarModal(); });
 
+    [['cursoOverlay', cerrarCurso], ['planOverlay', cerrarPlan]].forEach(function (par) {
+        var overlay = document.getElementById(par[0]);
+        if (overlay) overlay.addEventListener('click', function (e) { if (e.target === overlay) par[1](); });
+    });
+
+    var fCurso = document.getElementById('formCurso');
+    if (fCurso) fCurso.addEventListener('submit', function (e) {
+        e.preventDefault();
+        guardarCurso(fCurso.querySelector('button[type="submit"]'));
+    });
+
+    var fPlanes = document.getElementById('formPlan');
+    if (fPlanes) fPlanes.addEventListener('submit', function (e) {
+        e.preventDefault();
+        guardarPlan(fPlanes.querySelector('button[type="submit"]'));
+    });
+
     var co = document.getElementById('confirmOverlay');
     if (co) co.addEventListener('click', function (e) { if (e.target === co) cerrarConfirm(); });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { cerrarModal(); cerrarConfirm(); cerrarPanelNotificaciones(); }
+        if (e.key === 'Escape') {
+            /* Si hay una confirmación abierta encima de un formulario, Escape cierra solo la confirmación. */
+            var confirmacion = document.getElementById('confirmOverlay');
+            if (confirmacion && confirmacion.classList.contains('is-open')) { cerrarConfirm(); return; }
+            cerrarModal(); cerrarCurso(); cerrarPlan(); cerrarPanelNotificaciones();
+        }
         if (e.key === 'Tab') atraparFoco(e);
     });
 
@@ -120,7 +143,15 @@ const ACCIONES = {
     'avatar-predeterminado': function () { usarAvatarPredeterminado(); },
     'avatar-guardar': function (el) { guardarAvatar(el); },
     'exportar-json': function (el) { exportarJSON(el); },
-    'exportar-csv': function (el) { exportarCSV(el); }
+    'exportar-csv': function (el) { exportarCSV(el); },
+    'curso-nuevo': function () { abrirCurso(); },
+    'curso-editar': function (el) { abrirCurso(num(el.getAttribute('data-id'))); },
+    'curso-eliminar': function (el) { eliminarCurso(num(el.getAttribute('data-id'))); },
+    'curso-cerrar': function () { cerrarCurso(); },
+    'plan-nuevo': function () { abrirPlan(); },
+    'plan-editar': function (el) { abrirPlan(el.getAttribute('data-plan')); },
+    'plan-eliminar': function (el) { eliminarPlan(el.getAttribute('data-plan')); },
+    'plan-cerrar': function () { cerrarPlan(); }
 };
 
 /* API pública */

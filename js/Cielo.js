@@ -55,8 +55,15 @@
         };
     }
 
-    function radio(plan) {
-        return RADIOS[plan] || RADIOS['Básico'];
+    /* Con la lista de planes de la academia, el plan más barato es el punto más chico
+       y el más caro el más grande. Sin la lista, se usan los tres planes de ejemplo. */
+    function radio(plan, planes) {
+        if (!Array.isArray(planes) || planes.length === 0) return RADIOS[plan] || RADIOS['Básico'];
+        const ordenados = planes.slice().sort(function (a, b) { return a.precioUSD - b.precioUSD; });
+        const posicion = ordenados.findIndex(function (p) { return p.nombre === plan; });
+        if (posicion <= 0 || ordenados.length === 1) return RADIOS['Básico'];
+        const parte = posicion / (ordenados.length - 1);
+        return Math.round((RADIOS['Básico'] + parte * (RADIOS.Premium - RADIOS['Básico'])) * 10) / 10;
     }
 
     function titular(total, enAbandono) {
