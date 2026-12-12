@@ -56,7 +56,12 @@
     var FECHA_MIN = '2023-01-01';
 
     /** Datos del momento de la validación; se fijan en cada llamada a dataset() o registro() */
-    var contexto = { hoy: null, cursos: null };
+    var contexto = { hoy: null, cursos: null, planes: null };
+
+    /** Planes vigentes: los de la base si se pasaron, si no los de ejemplo */
+    function planesVigentes() {
+        return contexto.planes || PLANES;
+    }
 
     /** Rango válido del campo progreso */
     var PROGRESO_MIN = 0;
@@ -465,14 +470,15 @@
 
         if (typeof plan !== 'string') return errores;
 
-        if (PLANES[plan] === undefined) {
+        var planes = planesVigentes();
+        if (planes[plan] === undefined) {
             errores.push(crearError(
                 'ERROR',
                 registro.id,
                 'plan',
                 'V-10',
                 'Plan "' + plan + '" no reconocido. ' +
-                'Valores válidos: ' + Object.keys(PLANES).join(', '),
+                'Valores válidos: ' + Object.keys(planes).join(', '),
                 plan
             ));
         }
@@ -492,7 +498,7 @@
      */
     function validarCoherenciaMontoConPlan(registro) {
         var errores = [];
-        var precioEsperado = PLANES[registro.plan];
+        var precioEsperado = planesVigentes()[registro.plan];
 
         if (precioEsperado === undefined) return errores; // V-10 ya captura el plan inválido
         if (typeof registro.montoUSD !== 'number') return errores; // V-02 ya lo captura
@@ -861,6 +867,7 @@
     function registro(unRegistro, opciones) {
         contexto.hoy = (opciones && opciones.hoy) || fechaLocalISO(new Date());
         contexto.cursos = (opciones && opciones.cursos) || null;
+        contexto.planes = (opciones && opciones.planes) || null;
 
         if (!esObjeto(unRegistro)) {
             return {
@@ -909,6 +916,8 @@
      */
     function dataset(estudiantes, opciones) {
         contexto.hoy = (opciones && opciones.hoy) || fechaLocalISO(new Date());
+        contexto.cursos = (opciones && opciones.cursos) || null;
+        contexto.planes = (opciones && opciones.planes) || null;
 
         /* ── Guardia 1: el argumento debe ser un array ────────────── */
         if (!Array.isArray(estudiantes)) {

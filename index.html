@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/Avatares.css" />
     <link rel="stylesheet" href="css/Demo.css" />
     <link rel="stylesheet" href="css/Observatorio.css" />
+    <link rel="stylesheet" href="css/Catalogo.css" />
 
     <style>
         /* ── Vistas (view router) ── */
@@ -581,9 +582,6 @@
                             <div class="toolbar__select-wrap">
                                 <select id="filterPlan" aria-label="Filtrar por plan">
                                     <option value="">Todos los planes</option>
-                                    <option value="Básico">Básico</option>
-                                    <option value="Estándar">Estándar</option>
-                                    <option value="Premium">Premium</option>
                                 </select>
                             </div>
                             <div class="toolbar__select-wrap">
@@ -684,9 +682,6 @@
                             <label for="fPlan">Plan</label>
                             <select id="fPlan">
                                 <option value="">Seleccionar…</option>
-                                <option value="Básico">Básico — $29.99</option>
-                                <option value="Estándar">Estándar — $59.99</option>
-                                <option value="Premium">Premium — $99.99</option>
                             </select>
                             <span class="form-group__error" aria-live="polite"></span>
                             <span id="fMontoDisplay"
@@ -758,6 +753,98 @@
                 <div class="form-actions">
                     <button type="button" class="btn btn-secondary" data-action="cuenta-cerrar">Cancelar</button>
                     <button type="submit" id="btnGuardarCuenta" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="cursoOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cursoTitulo">
+        <div class="modal">
+            <div class="modal__header">
+                <h2 class="modal__title" id="cursoTitulo">Nuevo curso</h2>
+                <button class="modal__close" data-action="curso-cerrar" aria-label="Cerrar">×</button>
+            </div>
+            <form id="formCurso" class="form-modal" novalidate>
+                <div class="form-group">
+                    <label for="cuNombre">Nombre del curso</label>
+                    <input type="text" id="cuNombre" maxlength="120" autocomplete="off" placeholder="Inglés conversacional" />
+                    <span class="form-group__error" id="cuNombreError" aria-live="polite"></span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cuCategoria">Categoría</label>
+                        <input type="text" id="cuCategoria" maxlength="20" list="listaCategorias" autocomplete="off"
+                            placeholder="Escribe o elige" />
+                        <datalist id="listaCategorias"></datalist>
+                        <span class="form-group__error" id="cuCategoriaError" aria-live="polite"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="cuNivel">Nivel</label>
+                        <select id="cuNivel">
+                            <option value="Básico">Básico</option>
+                            <option value="Intermedio">Intermedio</option>
+                            <option value="Avanzado">Avanzado</option>
+                        </select>
+                        <span class="form-group__error" id="cuNivelError" aria-live="polite"></span>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cuSemanas">Duración en semanas</label>
+                        <input type="number" id="cuSemanas" min="1" max="520" step="1" inputmode="numeric" />
+                        <span class="form-group__error" id="cuSemanasError" aria-live="polite"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="cuPlan">Plan</label>
+                        <select id="cuPlan"></select>
+                        <span class="form-group__error" id="cuPlanError" aria-live="polite"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="cuInstructor">Instructor</label>
+                    <input type="text" id="cuInstructor" maxlength="100" autocomplete="off" />
+                    <span class="form-group__error" id="cuInstructorError" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                    <label for="cuDescripcion">Descripción</label>
+                    <textarea id="cuDescripcion" maxlength="500" rows="3"></textarea>
+                    <span class="form-group__error" id="cuDescripcionError" aria-live="polite"></span>
+                </div>
+                <p id="cuError" class="cuenta-error" role="alert"></p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-action="curso-cerrar">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="planOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="planTitulo">
+        <div class="modal modal--angosto">
+            <div class="modal__header">
+                <h2 class="modal__title" id="planTitulo">Nuevo plan</h2>
+                <button class="modal__close" data-action="plan-cerrar" aria-label="Cerrar">×</button>
+            </div>
+            <form id="formPlan" class="form-modal" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="plNombre">Nombre del plan</label>
+                        <input type="text" id="plNombre" maxlength="20" autocomplete="off" placeholder="Mensual" />
+                        <span class="form-group__error" id="plNombreError" aria-live="polite"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="plPrecio">Precio al mes (USD)</label>
+                        <input type="text" id="plPrecio" inputmode="decimal" autocomplete="off" placeholder="49.00" />
+                        <span class="form-group__error" id="plPrecioError" aria-live="polite"></span>
+                    </div>
+                </div>
+                <p id="plAviso" class="cuenta-ayuda" hidden></p>
+                <p id="plError" class="cuenta-error" role="alert"></p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-action="plan-cerrar">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
                 </div>
             </form>
         </div>
