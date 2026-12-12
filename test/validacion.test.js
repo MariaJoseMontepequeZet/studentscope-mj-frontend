@@ -247,6 +247,26 @@ describe('V-10 plan reconocido', () => {
     expect(resultado.errores.filter((e) => e.regla === 'V-11')).toHaveLength(0);
   });
 
+  it('usa los planes de la academia cuando se le pasan', () => {
+    const planes = { Básico: 29.99, Mensual: 40 };
+    const propio = conCambios({ plan: 'Mensual', montoUSD: 40 });
+
+    expect(hallazgos(propio, 'V-10')).toHaveLength(1);
+    expect(hallazgosEn(propio, 'V-10', { planes })).toHaveLength(0);
+    expect(
+      hallazgosEn(conCambios({ plan: 'Premium', montoUSD: 99.99 }), 'V-10', { planes })
+    ).toHaveLength(1);
+  });
+
+  it('revisa el monto contra el precio del plan de la academia', () => {
+    const planes = { Mensual: 40 };
+    const malo = validar.registro(registro(1, { plan: 'Mensual', montoUSD: 39 }), { planes });
+    const bueno = validar.registro(registro(1, { plan: 'Mensual', montoUSD: 40 }), { planes });
+
+    expect(malo.errores.filter((e) => e.regla === 'V-11')).toHaveLength(1);
+    expect(bueno.errores.filter((e) => e.regla === 'V-11')).toHaveLength(0);
+  });
+
   it('acepta los tres planes oficiales', () => {
     Object.keys(validar.PLANES).forEach((plan) => {
       const dataset = conCambios({ plan, montoUSD: validar.PLANES[plan] });

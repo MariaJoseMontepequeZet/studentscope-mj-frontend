@@ -1,5 +1,5 @@
 import { avisarErrorCarga, cargarEstudiantes, refrescarDatos } from './Datos.js';
-import { PLANES_MONTO, api, esc, ico, num, state } from './Estado.js';
+import { api, esc, ico, mapaDePlanes, num, precioDePlan, state } from './Estado.js';
 import { abrirConfirm, abrirDialogo, cerrarDialogo, formatFecha, ocupado, planSlug, progresoClass, setFieldError, showToast, valorDe } from './Interfaz.js';
 import { puedeGestionar } from './Permisos.js';
 
@@ -123,8 +123,9 @@ export function abrirModal(id) {
         document.getElementById('fProgresoVal').textContent = '0%';
         document.getElementById('fActivo').checked = true;
         document.getElementById('fFecha').value = window.StudentScope.validar.hoy();
-        document.getElementById('fPlan').value = 'Básico';
-        sincronizarMonto('Básico');
+        var planInicial = state.planes.length ? state.planes[0].nombre : '';
+        document.getElementById('fPlan').value = planInicial;
+        sincronizarMonto(planInicial);
     }
     var campoFecha = document.getElementById('fFecha');
     campoFecha.min = window.StudentScope.validar.FECHA_MINIMA;
@@ -164,7 +165,7 @@ export async function guardarEstudiante() {
         id: state.editandoId || 1, nombre: d.nombre, apellido: d.apellido, email: d.email,
         ciudad: d.ciudad, curso: g('fCurso').selectedOptions[0].textContent, plan: d.plan,
         progreso: d.progreso, fechaInscripcion: d.fecha,
-        montoUSD: PLANES_MONTO[d.plan], activo: d.activo
+        montoUSD: precioDePlan(d.plan), activo: d.activo
     };
     if (!validarRegistroCompleto(registro)) return;
 
@@ -215,7 +216,7 @@ function mostrarErroresDelServidor(error) {
 
 function validarRegistroCompleto(registro) {
     var cursos = state.cursos.map(function (c) { return c.nombre; });
-    var errores = window.StudentScope.validar.registro(registro, { cursos: cursos }).errores.filter(function (e) {
+    var errores = window.StudentScope.validar.registro(registro, { cursos: cursos, planes: mapaDePlanes() }).errores.filter(function (e) {
         /* El formato del correo ya se revisó con la misma regla del servidor. */
         return e.nivel === 'ERROR' && e.regla !== 'V-04';
     });
@@ -267,7 +268,9 @@ export function eliminarEstudiante(id) {
 
 export function sincronizarMonto(plan) {
     var el = document.getElementById('fMontoDisplay');
-    if (el && PLANES_MONTO[plan]) el.textContent = 'USD $' + PLANES_MONTO[plan];
+    if (!el) return;
+    var precio = precioDePlan(plan);
+    el.textContent = precio === undefined ? '' : 'USD $' + precio.toFixed(2);
 }
 
 /* Las ciudades que ya existen también se sugieren en el formulario. */
@@ -324,4 +327,32 @@ function poblarFiltroCurso() {
         filtro.appendChild(opcion);
     });
     filtro.value = actual;
+}
+
+/* Planes de la academia en el formulario y en el filtro. */
+export function poblarPlanes() {
+    var formulario = document.getElementById('fPlan');
+    if (formulario) {
+        var elegido = formulario.value;
+        while (formulario.options.length > 1) formulario.remove(1);
+        state.planes.forEach(function (plan) {
+            var opcion = document.createElement('option');
+            opcion.value = plan.nombre;
+            opcion.textContent = plan.nombre + ' — $' + plan.precioUSD.toFixed(2);
+            formulario.appendChild(opcion);
+        });
+        formulario.value = elegido;
+    }
+    var filtro = document.getElementById('filterPlan');
+    if (filtro) {
+        var actual = filtro.value;
+        while (filtro.options.length > 1) filtro.remove(1);
+        state.planes.forEach(function (plan) {
+            var opcion = document.createElement('option');
+            opcion.value = plan.nombre;
+            opcion.textContent = plan.nombre;
+            filtro.appendChild(opcion);
+        });
+        filtro.value = state.planes.some(function (p) { return p.nombre === actual; }) ? actual : '';
+    }
 }

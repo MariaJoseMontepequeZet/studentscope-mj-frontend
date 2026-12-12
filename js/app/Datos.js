@@ -1,5 +1,5 @@
 import { api, state } from './Estado.js';
-import { mostrarEstadoListado, poblarCursos, poblarSelectCiudades, renderizarCards } from './Estudiantes.js';
+import { mostrarEstadoListado, poblarCursos, poblarPlanes, poblarSelectCiudades, renderizarCards } from './Estudiantes.js';
 import { showToast, valorDe } from './Interfaz.js';
 import { pintarCielo, pintarCiudades, pintarResumenSinMapa } from './Observatorio.js';
 import { puedeGestionar } from './Permisos.js';
@@ -29,15 +29,17 @@ async function cargarCielo() {
 
 export async function cargarPanel() {
     try {
-        var resultados = await Promise.all([api.get('/api/resumen'), api.get('/api/cursos')]);
+        var resultados = await Promise.all([api.get('/api/resumen'), api.get('/api/cursos'), api.get('/api/planes')]);
         state.resumen = resultados[0];
         state.cursos = resultados[1].cursos;
+        state.planes = resultados[2].planes;
     } catch (error) {
         avisarErrorCarga(error);
         return;
     }
     if (!state.usuario) return;
     poblarCursos();
+    poblarPlanes();
     poblarSelectCiudades();
     actualizarKPIs();
     try {

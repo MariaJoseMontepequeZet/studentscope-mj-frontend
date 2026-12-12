@@ -18,7 +18,7 @@ function punto(estudiante, rango) {
     const lugar = cielo().posicion(estudiante, rango);
     const elegido = estudiante.id === state.cieloElegido;
     return '<circle class="punto punto--' + estado + (elegido ? ' punto--elegido' : '') + '" cx="' + lugar.x +
-        '%" cy="' + lugar.y + '%" r="' + cielo().radio(estudiante.plan) + '" data-action="cielo-punto" data-id="' +
+        '%" cy="' + lugar.y + '%" r="' + cielo().radio(estudiante.plan, state.planes) + '" data-action="cielo-punto" data-id="' +
         num(estudiante.id) + '"><title>' + esc(estudiante.nombre + ' ' + estudiante.apellido) + ', ' +
         num(estudiante.progreso) + ' %</title></circle>';
 }

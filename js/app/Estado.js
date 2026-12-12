@@ -6,7 +6,18 @@ export const ico = window.StudentScope.icono;
 
 export const api = window.StudentScope.api;
 
-export var PLANES_MONTO = { 'Básico': 29.99, 'Estándar': 59.99, 'Premium': 99.99 };
+/* Precio del plan según la API; undefined si el plan no existe. */
+export function precioDePlan(nombre) {
+    var plan = state.planes.find(function (p) { return p.nombre === nombre; });
+    return plan ? plan.precioUSD : undefined;
+}
+
+/* { nombre: precio } para el validador. */
+export function mapaDePlanes() {
+    var mapa = {};
+    state.planes.forEach(function (p) { mapa[p.nombre] = p.precioUSD; });
+    return mapa;
+}
 
 export var state = {
     estudiantes: [],
@@ -17,6 +28,7 @@ export var state = {
     paginas: 0,
     resumen: null,
     cursos: [],
+    planes: [],
     peticion: 0,
     temporizadorBusqueda: null,
     editandoId: null,
